@@ -1,0 +1,596 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIS Intelligent Standards Assistant</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5fb;
+    color: #243044;
+}
+
+header {
+    background: #123c69;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+nav {
+    background: #092d50;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+}
+
+nav button {
+    background: transparent;
+    color: white;
+    border: 1px solid #ffffff55;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+nav button.active,
+nav button:hover {
+    background: white;
+    color: #123c69;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.panel {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0001;
+}
+
+.panel.active {
+    display: block;
+}
+
+h2, h3 {
+    color: #123c69;
+    margin-bottom: 12px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.stat, .result-card {
+    border: 1px solid #dce4ee;
+    border-radius: 10px;
+    padding: 18px;
+    background: #fbfdff;
+}
+
+label {
+    display: block;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #ccd5e0;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+textarea {
+    height: 85px;
+}
+
+.btn {
+    background: #123c69;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    margin-top: 16px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #1765a5;
+}
+
+.contact-box {
+    margin-top: 22px;
+    padding: 16px 20px;
+    background: #eef4fc;
+    border-left: 4px solid #123c69;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.contact-box h3 {
+    margin-bottom: 6px;
+    font-size: 16px;
+}
+
+.contact-box a {
+    color: #123c69;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.contact-box a:hover {
+    text-decoration: underline;
+}
+
+.results-summary {
+    margin-top: 16px;
+    font-size: 14px;
+    color: #4a5b73;
+    font-weight: bold;
+}
+
+.results {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 15px;
+}
+
+.result-card p {
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.download {
+    display: inline-block;
+    background: #168447;
+    color: white;
+    padding: 9px 14px;
+    margin-top: 10px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.download:hover {
+    background: #106638;
+}
+
+.sub-heading {
+    margin-top: 28px;
+}
+
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #123c69;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px #0003;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 1000;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+.toast.error {
+    background: #b91c1c;
+}
+
+footer {
+    background: #123c69;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    line-height: 1.7;
+}
+
+footer a {
+    color: #cde4ff;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BIS Intelligent Standards Assistant</h1>
+    <p>Certificate Verification & Counterfeit Reporting Portal</p>
+</header>
+
+<nav>
+    <button class="active" onclick="openTab('home', this)">Home</button>
+    <button onclick="openTab('certificates', this)">Certificates</button>
+    <button onclick="openTab('report', this)">Report Counterfeit</button>
+    <button onclick="openTab('reviews', this)">Reviews</button>
+    <button onclick="openTab('about', this)">About</button>
+</nav>
+
+<div class="container">
+
+    <!-- HOME -->
+    <section id="home" class="panel active">
+        <h2>Welcome to BIS Assistant</h2>
+        <p>Check BIS certificates, report fake products, and share user reviews through one simple platform.</p>
+
+        <div class="stats">
+            <div class="stat">
+                <h3>Certificates</h3>
+                <p id="certCountText">Find ISI, CRS and Hallmarking records.</p>
+            </div>
+            <div class="stat">
+                <h3>Counterfeit List</h3>
+                <p>Report and view fake BIS products.</p>
+            </div>
+            <div class="stat">
+                <h3>Reviews</h3>
+                <p>Read and submit user feedback.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CERTIFICATES -->
+    <section id="certificates" class="panel">
+        <h2>Search BIS Certificates</h2>
+
+        <label>Certificate Type</label>
+        <select id="certificateType">
+            <option value="">All Certificates</option>
+            <option value="ISI">ISI Certificate</option>
+            <option value="CRS">CRS Certificate</option>
+            <option value="Hallmarking">Hallmarking</option>
+        </select>
+
+        <label>Certificate / Licence Number</label>
+        <input id="certificateNumber" placeholder="Example: IS 17803:2022 or IS 269" onkeydown="if(event.key==='Enter') searchCertificates()">
+
+        <label>Product Name</label>
+        <input id="certificateProduct" placeholder="Example: Water bottle or Cement" onkeydown="if(event.key==='Enter') searchCertificates()">
+
+        <button class="btn" onclick="searchCertificates()">Search Certificates</button>
+        <p id="certificateSummary" class="results-summary"></p>
+        <div id="certificateResults" class="results"></div>
+    </section>
+
+    <!-- REPORT & COUNTERFEIT LIST -->
+    <section id="report" class="panel">
+        <h2>Report Counterfeit Product</h2>
+
+        <label>Product Name</label>
+        <input id="repProduct" placeholder="Enter product name">
+
+        <label>Brand / Shop Name</label>
+        <input id="repBrand" placeholder="Enter brand or seller name">
+
+        <label>Fake Licence / Certificate Number</label>
+        <input id="repNumber" placeholder="Example: ISI12345">
+
+        <label>Reason / Details</label>
+        <textarea id="repReason" placeholder="Write why the product is fake"></textarea>
+
+        <button class="btn" onclick="addReport()">Submit Report</button>
+
+        <div class="contact-box">
+            <h3>Need to File a Direct Complaint?</h3>
+            <p>Submit the form above or send your product details and photos directly to our complaint desk:</p>
+            <p><b>Gmail:</b> <a href="mailto:bis.complaints@gmail.com">bis.complaints@gmail.com</a></p>
+            <p><b>Contact Number:</b> <a href="tel:+919876543210">+91 98765 43210</a></p>
+        </div>
+
+        <h3 class="sub-heading">Counterfeit List</h3>
+        <div id="counterfeitResults" class="results"></div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section id="reviews" class="panel">
+        <h2>User Reviews</h2>
+
+        <label>Your Name</label>
+        <input id="revName" placeholder="Enter your name">
+
+        <label>Rating</label>
+        <select id="revRating">
+            <option value="5 Stars">5 Stars</option>
+            <option value="4 Stars">4 Stars</option>
+            <option value="3 Stars">3 Stars</option>
+            <option value="2 Stars">2 Stars</option>
+            <option value="1 Star">1 Star</option>
+        </select>
+
+        <label>Your Review</label>
+        <textarea id="revComment" placeholder="Write your review here"></textarea>
+
+        <button class="btn" onclick="addReview()">Submit Review</button>
+
+        <h3 class="sub-heading">All Reviews</h3>
+        <div id="reviewResults" class="results"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="panel">
+        <h2>About Our Project</h2>
+        <p>BIS Intelligent Standards Assistant simplifies access to BIS certificates, counterfeit reporting, and user reviews.</p>
+        <br>
+        <h3>Project Features</h3>
+        <p>1. ISI, CRS & Hallmarking Certificate Search</p>
+        <p>2. PDF Download</p>
+        <p>3. Report Counterfeit & Counterfeit List</p>
+        <p>4. User Reviews</p>
+    </section>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer>
+    <p><b>BIS Intelligent Standards Assistant</b></p>
+    <p>Complaints & Support: <a href="mailto:bis.complaints@gmail.com">bis.complaints@gmail.com</a> | Contact: <a href="tel:+919876543210">+91 98765 43210</a></p>
+</footer>
+
+<script>
+const certificates = [
+    // Existing records (all 7 linked)
+    { type: "ISI", number: "IS 17803:2022", product: "Water bottle", pdfUrl: "BIS_Sample_Water_Bottle.pdf" },
+    { type: "ISI", number: "ISI12345", product: "Cement", pdfUrl: "BIS_Sample_Ordinary_Portland_Cement.pdf" },
+    { type: "ISI", number: "IS 14543", product: "Packaged Drinking Water", pdfUrl: "BIS_Sample_Packaged_Drinking_Water.pdf" },
+    { type: "ISI", number: "IS 4151", product: "Protective Helmet", pdfUrl: "BIS_Sample_Protective_Helmet.pdf" },
+    { type: "CRS", number: "CRS12345", product: "Electronic Product", pdfUrl: "BIS_Sample_Electronic_Product.pdf" },
+    { type: "CRS", number: "IS 13252", product: "Mobile Charger", pdfUrl: "BIS_Sample_Mobile_Charger.pdf" },
+    { type: "Hallmarking", number: "HM12345", product: "Gold Jewellery", pdfUrl: "BIS_Sample_Gold_Jewellery.pdf" },
+
+    // Requested 15 IS codes (all 15 PDFs linked)
+    { type: "ISI", number: "IS 269", product: "Cement (Ordinary Portland Cement)", pdfUrl: "BIS_ISI_Sample_Cement.pdf" },
+    { type: "ISI", number: "IS 1786", product: "Steel Bars (Reinforcement)", pdfUrl: "BIS_ISI_Sample_Steel_Bars.pdf" },
+    { type: "ISI", number: "IS 2185", product: "Concrete Blocks", pdfUrl: "BIS_ISI_Sample_Concrete_Blocks.pdf" },
+    { type: "ISI", number: "IS 303", product: "Plywood", pdfUrl: "BIS_ISI_Sample_Plywood.pdf" },
+    { type: "ISI", number: "IS 3854", product: "Electrical Switches", pdfUrl: "BIS_ISI_Sample_Electrical_Switches.pdf" },
+    { type: "ISI", number: "IS 4985", product: "PVC Pipes", pdfUrl: "BIS_ISI_Sample_PVC_Pipes.pdf" },
+    { type: "ISI", number: "IS 10500", product: "Drinking Water", pdfUrl: "BIS_ISI_Sample_Drinking_Water.pdf" },
+    { type: "ISI", number: "IS 1489", product: "Portland Pozzolana Cement", pdfUrl: "BIS_ISI_Sample_Portland_Pozzolana_Cement.pdf" },
+    { type: "ISI", number: "IS 4151", product: "Helmets", pdfUrl: "BIS_ISI_Sample_Safety_Helmets.pdf" },
+    { type: "ISI", number: "IS 3196", product: "LPG Cylinders", pdfUrl: "BIS_ISI_Sample_LPG_Cylinders.pdf" },
+    { type: "CRS", number: "IS 16102", product: "LED Lamps", pdfUrl: "BIS_ISI_Sample_LED_Lamps.pdf" },
+    { type: "ISI", number: "IS 694", product: "Electric Cables", pdfUrl: "BIS_ISI_Sample_Electric_Cables.pdf" },
+    { type: "ISI", number: "IS 1077", product: "Bricks", pdfUrl: "BIS_ISI_Sample_Bricks.pdf" },
+    { type: "ISI", number: "IS 1239", product: "Steel Tubes", pdfUrl: "BIS_ISI_Sample_Steel_Tubes.pdf" },
+    { type: "ISI", number: "IS 2347", product: "Pressure Cookers", pdfUrl: "BIS_ISI_Sample_Pressure_Cookers.pdf" },
+
+    // Additional BIS IS Codes (ISI, CRS & Hallmarking)
+    { type: "ISI", number: "IS 277", product: "Galvanized Steel Sheets (Plain and Corrugated)", pdfUrl: "BIS_Sample_Galvanized_Steel_Sheets.pdf" },
+    { type: "ISI", number: "IS 1079", product: "Hot Rolled Carbon Steel Sheet", pdfUrl: "BIS_Sample_Hot_Rolled_Carbon_Steel_Sheets.pdf" },
+    { type: "ISI", number: "IS 2062", product: "Structural Steel Plate", pdfUrl: "BIS_Sample_Structural_Steel_Plates.pdf" },
+    { type: "ISI", number: "IS 3502", product: "Steel Chequered Plates", pdfUrl: "BIS_Sample_Steel_Chequered_Plates.pdf" },
+    { type: "ISI", number: "IS 513 (Part 1)", product: "Cold Reduced Carbon Steel Sheet and Strip (Cold Forming)", pdfUrl: "BIS_Sample_Cold_Reduced_Carbon_Steel_Sheets.pdf" },
+    { type: "ISI", number: "IS 513 (Part 2)", product: "Cold Reduced Carbon Steel Sheet and Strip (High Tensile)", pdfUrl: "BIS_Sample_Cold_Reduced_Carbon_Steel_Sheets.pdf" },
+    { type: "ISI", number: "IS 14246", product: "Pre-Painted Galvanized Steel Sheets and Coils", pdfUrl: "BIS_Sample_Pre_Painted_Galvanized_Steel_Sheets.pdf" },
+    { type: "ISI", number: "IS 14862", product: "Fibre Cement Flat Sheet", pdfUrl: "BIS_Sample_Fibre_Cement_Flat_Sheets.pdf" },
+    { type: "ISI", number: "IS 15961", product: "Aluminium-Zinc Alloy Metallic Coated Steel Strip and Sheet", pdfUrl: "BIS_Sample_Aluminium_Zinc_Coated_Steel_Sheets.pdf" },
+    { type: "ISI", number: "IS 13098", product: "Automotive Tubes for Pneumatic Tyres", pdfUrl: "BIS_Sample_Automotive_Tubes.pdf" },
+    { type: "ISI", number: "IS 1293", product: "Plugs and Socket-Outlets (up to 250V, 16A)", pdfUrl: "BIS_Sample_Plugs_and_Socket_Outlets.pdf" },
+    { type: "ISI", number: "IS 2082", product: "Stationary Storage Type Electric Water Heaters", pdfUrl: "BIS_Sample_Electric_Water_Heaters.pdf" },
+    { type: "ISI", number: "IS 14151 (Part 1)", product: "Polyethylene Sprinkler Irrigation Pipes", pdfUrl: "BIS_Sample_Polyethylene_Sprinkler_Irrigation_Pipes.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 3)", product: "Electric Iron", pdfUrl: "BIS_Sample_Electric_Irons.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 30)", product: "Room Heaters", pdfUrl: "BIS_Sample_Room_Heaters.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 201)", product: "Electric Immersion Water Heater", pdfUrl: "BIS_Sample_Electric_Immersion_Water_Heaters.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 202)", product: "Electric Stoves", pdfUrl: "BIS_Sample_Electric_Stoves.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 14)", product: "Electric Kitchen Machines / Hand-held Blender", pdfUrl: "BIS_Sample_Hand_held_Blenders.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 9)", product: "Toasters, Grills and Roasters", pdfUrl: "BIS_Sample_Toasters.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 80)", product: "Electric Fans", pdfUrl: "BIS_Sample_Electric_Fans.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 7)", product: "Domestic Electric Clothes Washing Machines", pdfUrl: "BIS_Sample_Washing_Machines.pdf" },
+    { type: "ISI", number: "IS 302 (Part 2/Sec 35)", product: "Instant Electric Water Heaters", pdfUrl: "BIS_Sample_Instant_Electric_Water_Heaters.pdf" },
+    { type: "ISI", number: "IS 4159", product: "Mineral Filled Sheathed Heating Elements", pdfUrl: "BIS_Sample_Heating_Elements.pdf" },
+    { type: "ISI", number: "IS 374", product: "Electric Ceiling Fans", pdfUrl: "BIS_Sample_Electric_Ceiling_Fans.pdf" },
+    { type: "ISI", number: "IS 9873 (Part 1)", product: "Safety of Non-Electric Toys", pdfUrl: "BIS_Sample_Non_Electric_Toys.pdf" },
+    { type: "ISI", number: "IS 15644", product: "Safety of Electric Toys", pdfUrl: "BIS_Sample_Electric_Toys.pdf" },
+    { type: "ISI", number: "IS 15298 (Part 2)", product: "Personal Protective Equipment - Safety Footwear", pdfUrl: "BIS_Sample_Safety_Footwear.pdf" },
+    { type: "ISI", number: "IS 15627", product: "Pneumatic Tyres for Two and Three-Wheeled Motor Vehicles", pdfUrl: "BIS_Sample_Two_Wheeler_Tyres.pdf" },
+    { type: "ISI", number: "IS 13779", product: "AC Static Watthour Meters (Class 1 & 2)", pdfUrl: "BIS_Sample_Electricity_Meters.pdf" },
+    { type: "ISI", number: "IS 15778", product: "CPVC Pipes for Potable Hot and Cold Water", pdfUrl: "BIS_Sample_CPVC_Pipes.pdf" },
+    { type: "ISI", number: "IS 15801", product: "Polypropylene-Random Copolymer Pipes", pdfUrl: "BIS_Sample_Polypropylene_Pipes.pdf" },
+    { type: "ISI", number: "IS 1554 (Part 2)", product: "PVC Insulated Heavy Duty Electric Cables (3.3 kV to 11 kV)", pdfUrl: "BIS_Sample_PVC_Insulated_Electric_Cables.pdf" },
+    { type: "ISI", number: "IS 8828", product: "Circuit Breakers for Overcurrent Protection (MCB)", pdfUrl: "BIS_Sample_Circuit_Breakers_MCB.pdf" },
+    { type: "ISI", number: "IS 14625", product: "Plastic Feeding Bottles", pdfUrl: "BIS_Sample_Plastic_Feeding_Bottles.pdf" },
+    { type: "ISI", number: "IS 13428", product: "Packaged Natural Mineral Water", pdfUrl: "BIS_Sample_Natural_Mineral_Water.pdf" },
+    { type: "CRS", number: "IS 616", product: "Audio, Video and Similar Electronic Apparatus (TVs / Amplifiers)", pdfUrl: "BIS_Sample_Televisions.pdf" },
+    { type: "CRS", number: "IS/IEC 62368 (Part 1)", product: "Laptops / IT & Audio/Video Equipment", pdfUrl: "BIS_Sample_Laptops.pdf" },
+    { type: "CRS", number: "IS 13252 (Part 1)", product: "Tablets (IT Equipment)", pdfUrl: "BIS_Sample_Tablets.pdf" },
+    { type: "CRS", number: "IS 13252 (Part 1)", product: "Monitors (IT Equipment)", pdfUrl: "BIS_Sample_Monitors.pdf" },
+    { type: "CRS", number: "IS 302-2-25", product: "Microwave Ovens", pdfUrl: "BIS_Sample_Microwave_Ovens.pdf" },
+    { type: "CRS", number: "IS 302-2-26", product: "Mains-Powered Electronic Clocks", pdfUrl: "BIS_Sample_Electronic_Clocks.pdf" },
+    { type: "CRS", number: "IS 16333 (Part 3)", product: "Mobile Phone Handsets (Indian Language Support)", pdfUrl: "BIS_Sample_Mobile_Phones.pdf" },
+    { type: "CRS", number: "IS 15885 (Part 2/Sec 13)", product: "Electronic Controlgear for LED Modules", pdfUrl: "BIS_Sample_LED_Controlgear.pdf" },
+    { type: "CRS", number: "IS 10322 (Part 5/Sec 1)", product: "Fixed General Purpose LED Luminaires", pdfUrl: "BIS_Sample_LED_Luminaires.pdf" },
+    { type: "CRS", number: "IS 10322 (Part 5/Sec 3)", product: "LED Luminaires for Road and Street Lighting", pdfUrl: "BIS_Sample_Street_Lighting_LED_Luminaires.pdf" },
+    { type: "CRS", number: "IS 16242 (Part 1)", product: "UPS / Inverters (up to 10 kVA)", pdfUrl: "BIS_Sample_UPS_Inverters.pdf" },
+    { type: "CRS", number: "IS 16046 (Part 2)", product: "Sealed Secondary Lithium Batteries (Portable Applications)", pdfUrl: "BIS_Sample_Lithium_Batteries.pdf" },
+    { type: "Hallmarking", number: "IS 1417", product: "Gold and Gold Alloys, Jewellery / Artefacts", pdfUrl: "BIS_Sample_Gold_Alloys.pdf" },
+    { type: "Hallmarking", number: "IS 1418", product: "Assaying of Gold in Bullion, Alloys and Jewellery", pdfUrl: "BIS_Sample_Gold_Bullion.pdf" },
+    { type: "Hallmarking", number: "IS 2112", product: "Silver and Silver Alloys, Jewellery / Artefacts", pdfUrl: "BIS_Sample_Silver_Jewellery.pdf" }
+];
+
+const counterfeitList = [
+    { product: "Mobile Charger", brand: "FastTech", number: "CRS99887", reason: "Fake CRS number printed on box" },
+    { product: "Water Bottle", brand: "FreshDrop", number: "ISI00112", reason: "Expired ISI licence" }
+];
+
+const reviewList = [
+    { name: "Arun", rating: "5 Stars", comment: "Easy to use and clean website." },
+    { name: "Priya", rating: "4 Stars", comment: "Good website for checking certificates." }
+];
+
+let toastTimer = null;
+
+function showToast(message, isError = false) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.className = "toast";
+    }, 3000);
+}
+
+function openTab(tabId, btn) {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(tabId).classList.add("active");
+}
+
+function searchCertificates() {
+    const type = document.getElementById("certificateType").value;
+    const number = document.getElementById("certificateNumber").value.toLowerCase().trim();
+    const product = document.getElementById("certificateProduct").value.toLowerCase().trim();
+
+    const summary = document.getElementById("certificateSummary");
+    const results = document.getElementById("certificateResults");
+
+    if (!type && !number && !product) {
+        summary.textContent = "";
+        results.innerHTML = "";
+        showToast("Please enter a certificate number, product name, or select a certificate type.", true);
+        return;
+    }
+
+    const filtered = certificates.filter(item =>
+        (!type || item.type === type) &&
+        (!number || item.number.toLowerCase().includes(number)) &&
+        (!product || item.product.toLowerCase().includes(product))
+    );
+
+    summary.textContent = `Found ${filtered.length} matching certificate${filtered.length === 1 ? "" : "s"}`;
+
+    if (filtered.length === 0) {
+        results.innerHTML = "<p>No matching certificate records found.</p>";
+        return;
+    }
+
+    let html = "";
+    for (let i = 0; i < filtered.length; i++) {
+        let downloadBtn = filtered[i].pdfUrl
+            ? `<a class="download" href="${filtered[i].pdfUrl}" download target="_blank">Download PDF</a>`
+            : `<p>PDF not added yet.</p>`;
+
+        html += `
+            <div class="result-card">
+                <h3>${filtered[i].product}</h3>
+                <p><b>Type:</b> ${filtered[i].type} Certificate</p>
+                <p><b>Number:</b> ${filtered[i].number}</p>
+                ${downloadBtn}
+            </div>
+        `;
+    }
+    results.innerHTML = html;
+}
+
+function showReports() {
+    let html = "";
+    for (let i = 0; i < counterfeitList.length; i++) {
+        html += `
+            <div class="result-card">
+                <h3>${counterfeitList[i].product}</h3>
+                <p><b>Brand / Shop:</b> ${counterfeitList[i].brand}</p>
+                <p><b>Licence No:</b> ${counterfeitList[i].number}</p>
+                <p><b>Reason:</b> ${counterfeitList[i].reason}</p>
+            </div>
+        `;
+    }
+    document.getElementById("counterfeitResults").innerHTML = html;
+}
+
+function addReport() {
+    const product = document.getElementById("repProduct").value.trim();
+    const brand = document.getElementById("repBrand").value.trim();
+    const number = document.getElementById("repNumber").value.trim();
+    const reason = document.getElementById("repReason").value.trim();
+
+    if (!product || !brand || !reason) {
+        showToast("Please fill in Product Name, Brand, and Reason.", true);
+        return;
+    }
+
+    counterfeitList.push({ product, brand, number: number || "Not Given", reason });
+
+    document.getElementById("repProduct").value = "";
+    document.getElementById("repBrand").value = "";
+    document.getElementById("repNumber").value = "";
+    document.getElementById("repReason").value = "";
+
+    showReports();
+    showToast("Counterfeit report added!");
+}
+
+function showReviews() {
+    let html = "";
+    for (let i = 0; i < reviewList.length; i++) {
+        html += `
+            <div class="result-card">
+                <h3>${reviewList[i].name}</h3>
+                <p><b>Rating:</b> ${reviewList[i].rating}</p>
+                <p>${reviewList[i].comment}</p>
+            </div>
+        `;
+    }
+    document.getElementById("reviewResults").innerHTML = html;
+}
+
+function addReview() {
+    const name = document.getElementById("revName").value.trim();
+    const rating = document.getElementById("revRating").value;
+    const comment = document.getElementById("revComment").value.trim();
+
+    if (!name || !comment) {
+        showToast("Please enter your name and review.", true);
+        return;
+    }
+
+    reviewList.push({ name, rating, comment });
+
+    document.getElementById("revName").value = "";
+    document.getElementById("revComment").value = "";
+
+    showReviews();
+    showToast("Review submitted!");
+}
+
+document.getElementById("certCountText").textContent = `Search ${certificates.length} ISI, CRS and Hallmarking records.`;
+showReports();
+showReviews();
+</script>
+</body>
+</html>
